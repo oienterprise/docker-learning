@@ -101,4 +101,5 @@ This project gave me practical experience with:
 **Completed.**
 
 The Flask application and MySQL database are running successfully in separate Docker containers and communicating over a custom network.
+## The MYSQL password in 'app.py' ('my-secret-pw') is a dummy value for local testing only. never use real credentials in code
 
