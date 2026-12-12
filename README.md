@@ -1,10 +1,11 @@
-# Flask + MySQL Docker Containerisation Project
+
+# Flask + MySQL | Docker Containerisation Project
 
 ## Overview
 
-For this project, I containerised a Python Flask application and connected it to a MySQL database using Docker.
+A containerisation project involving a Python Flask application connected to a MySQL database using Docker.
 
-The aim was to run the application and database in separate containers and get them communicating through a custom Docker network.
+The objective was to run the application and database in separate containers and establish communication between them using a custom Docker network.
 
 ## Technologies
 
@@ -13,11 +14,12 @@ The aim was to run the application and database in separate containers and get t
 - Flask
 - MySQL
 - mysqlclient
-- Docker networking
+- Docker Networking
+- Linux
 
 ## Project Architecture
 
-The application uses two separate containers:
+The application consists of two separate containers:
 
 | Component | Name |
 |---|---|
@@ -27,33 +29,43 @@ The application uses two separate containers:
 | Application port | `5002` |
 | Docker image | `hello-flask-mysql` |
 
-The Flask application runs independently from MySQL. Both containers are connected to the same custom network, allowing them to communicate without needing to expose the database directly to the host.
+Both containers are connected to the same custom network, allowing Flask to communicate with MySQL using its container name without exposing the database directly to the host.
 
 ## Implementation
 
 ### 1. Building the Docker Image
 
-I created a Docker image for the Flask application using a Dockerfile.
+Created a custom Docker image using a Dockerfile based on Python 3.8.
 
-The image uses Python 3.8 and installs the dependencies required to run Flask and communicate with MySQL.
+Installed Flask, mysqlclient and the required system dependencies to support the application and database connection.
 
-I also configured the image with the necessary MySQL development libraries to support the `mysqlclient` Python package.
+### 2. Containerising Flask
 
-### 2. Containerising the Application
+Built and launched the Flask application inside its own Docker container.
 
-I launched the Flask application in its own Docker container.
-
-The application was configured to listen on `0.0.0.0` using port `5002`, making it accessible outside the container.
+Configured the application to listen on `0.0.0.0` and mapped port `5002` to make it accessible through the host machine.
 
 ### 3. Docker Networking
 
-I created a custom Docker network called `My-custom-network`.
+Created a custom Docker network named `My-custom-network`.
 
-Both Flask and MySQL were connected to this network, allowing the application to communicate with the database using its container name.
+Connected both containers to this network, allowing them to communicate using Docker's container-name resolution.
 
-### 4. Port Mapping
+### 4. MySQL Integration
 
-I configured Docker to forward traffic from port `5002` on my machine to port `5002` inside the Flask container.
+Kept MySQL running in its own container rather than combining it with Flask.
+
+Configured the Flask application to connect to the existing `Mydb` container over the custom network.
+
+### 5. Rebuilding the Application
+
+During development, I needed to rebuild and recreate the Flask container without unnecessarily replacing the existing MySQL container.
+
+This allowed me to update the application while preserving the database container and custom network configuration.
+
+### 6. Port Mapping
+
+Configured Docker port mapping:
 
 ```bash
 -p 5002:5002
@@ -63,43 +75,48 @@ This allowed me to access the application through:
 
 `http://localhost:5002`
 
-## Testing and Results
+## Challenges & Problem Solving
 
-I verified the deployment by checking the running containers, testing access to the Flask application and confirming communication with MySQL.
+Several issues came up during development, including:
 
-**Final results:**
+- **mysqlclient installation:** Missing system dependencies prevented the Python package from installing correctly.
+- **Docker image builds:** Adjusted the Dockerfile to install the required MySQL development libraries and build tools.
+- **Container networking:** Worked through connecting Flask to an existing custom Docker network.
+- **Application connectivity:** Investigated connection failures and reset errors between the application and its services.
+- **Port configuration:** Checked Flask's listening address and Docker port mapping to resolve browser connectivity issues.
+- **Container recreation:** Rebuilt the Flask application while keeping the existing MySQL container and network.
 
-- Flask application running successfully in Docker.
-- MySQL running in a separate container.
-- Both containers communicating over a custom Docker network.
-- Application accessible through the browser.
-- Successful database connection.
+These challenges helped me understand how to troubleshoot Docker environments rather than simply starting containers and expecting everything to work.
 
-## Challenges and Problem Solving
 
-During development, I encountered issues with installing `mysqlclient`, missing system dependencies, port configuration and reconnecting containers to the existing Docker network.
+## Testing & Results
 
-Resolving these issues involved updating the Dockerfile, correcting the Flask port configuration and reusing the existing network when recreating the Flask container.
+Verified the completed deployment by:
 
-I've documented the problems and solutions separately in [troubleshooting.md](troubleshooting.md).
+- Checking running containers using `docker ps`.
+- Confirming Flask was accessible through the browser.
+- Testing the connection between Flask and MySQL.
+- Verifying communication over the custom Docker network.
+- Confirming the application was running successfully on `localhost:5002`.
 
 ## What This Project Demonstrates
 
-This project gave me practical experience with:
-
-- Building Docker images.
-- Running and managing containers.
+- Building custom Docker images.
 - Containerising Python applications.
 - Managing application dependencies.
+- Running multiple containers independently.
+- Creating and managing custom Docker networks.
 - Configuring port mapping.
-- Creating and reusing custom Docker networks.
-- Connecting a web application to a separate database container.
-- Troubleshooting container configuration and connectivity issues.
+- Connecting applications to databases.
+- Rebuilding containers without unnecessarily replacing existing services.
+- Troubleshooting Docker builds, networking and application connectivity.
 
 ## Project Status
 
-**Completed.**
+**Completed** — Flask and MySQL successfully running in separate Docker containers and communicating over a custom Docker network.
 
-The Flask application and MySQL database are running successfully in separate Docker containers and communicating over a custom network.
-## The MYSQL password in 'app.py' ('my-secret-pw') is a dummy value for local testing only. never use real credentials in code
+---
 
+**Project Focus:** Docker | Containerisation | Flask | MySQL | Networking | Application Deployment
+
+**Security Note:** The MySQL password `my-secret-pw` is a dummy credential used for local testing only. Real credentials should never be hardcoded into application code.
