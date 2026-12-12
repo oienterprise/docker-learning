@@ -6,9 +6,9 @@ services:
     ports:
       - "5003:5002"
     depends_on:
-      - db
+      - mydb
 
-  db:
+  mydb:
     image: mysql:5.7
     environment:
       MYSQL_ROOT_PASSWORD: my-secret-pw
